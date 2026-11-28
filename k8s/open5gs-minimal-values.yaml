@@ -1,0 +1,49 @@
+# Minimal 5G core for the capstone: NRF, SCP, SMF, UPF (option A).
+# Applied on top of 5gSA-values.yaml; later -f files win.
+
+nrf:
+  enabled: true
+scp:
+  enabled: true
+smf:
+  enabled: true
+upf:
+  enabled: true
+
+# 5G functions not needed for the minimal version
+amf:
+  enabled: false
+ausf:
+  enabled: false
+bsf:
+  enabled: false
+nssf:
+  enabled: false
+pcf:
+  enabled: false
+udm:
+  enabled: false
+udr:
+  enabled: false
+
+# Supporting components (only PCF, UDR, webui and populate use MongoDB)
+webui:
+  enabled: false
+mongodb:
+  enabled: false
+populate:
+  enabled: false
+
+# 4G EPC and roaming functions (not used)
+hss:
+  enabled: false
+mme:
+  enabled: false
+pcrf:
+  enabled: false
+sgwc:
+  enabled: false
+sgwu:
+  enabled: false
+sepp:
+  enabled: false
