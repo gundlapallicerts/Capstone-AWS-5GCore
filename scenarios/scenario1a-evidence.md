@@ -1,0 +1,130 @@
+ssm-user@ip-10-0-1-153:~$ 
+ssm-user@ip-10-0-1-153:~$ date -u
+Sat Nov 28 22:11:35 UTC 2026
+ssm-user@ip-10-0-1-153:~$
+ssm-user@ip-10-0-1-153:~$ 
+ssm-user@ip-10-0-1-153:~$ helm upgrade open5gs oci://registry-1.docker.io/gradiantcharts/open5gs --version 2.4.1 -n open5gs -f 5gSA-values.yaml -f open5gs-minimal-values.yaml -f scenario1a-bad-upf.yaml
+Pulled: registry-1.docker.io/gradiantcharts/open5gs:2.4.1
+Digest: sha256:b1feba2cbfa1c53bd1324c2a1b03ef52efc5a4e85401c8053972b17f1af62301
+Release "open5gs" has been upgraded. Happy Helming!
+NAME: open5gs
+LAST DEPLOYED: Sat Nov 28 22:11:41 2026
+NAMESPACE: open5gs
+STATUS: deployed
+REVISION: 6
+TEST SUITE: None
+ssm-user@ip-10-0-1-153:~$ 
+ssm-user@ip-10-0-1-153:~$ 
+ssm-user@ip-10-0-1-153:~$ 
+ssm-user@ip-10-0-1-153:~$ kubectl rollout restart deployment/open5gs-smf -n open5gs
+deployment.apps/open5gs-smf restarted
+ssm-user@ip-10-0-1-153:~$ 
+ssm-user@ip-10-0-1-153:~$ 
+ssm-user@ip-10-0-1-153:~$ 
+ssm-user@ip-10-0-1-153:~$ kubectl rollout status deployment/open5gs-smf -n open5gs
+deployment "open5gs-smf" successfully rolled out
+ssm-user@ip-10-0-1-153:~$
+ssm-user@ip-10-0-1-153:~$ 
+ssm-user@ip-10-0-1-153:~$ 
+ssm-user@ip-10-0-1-153:~$ kubectl exec deployment/open5gs-smf -n open5gs -- grep -E '^\s*- (uri|address):' /opt/open5gs/etc/open5gs/smf.yaml
+      - uri: http://open5gs-scp-sbi:7777
+      - address: open5gs-scp-sbi
+ssm-user@ip-10-0-1-153:~$ 
+ssm-user@ip-10-0-1-153:~$ 
+ssm-user@ip-10-0-1-153:~$ kubectl get pods -n open5gs
+NAME                           READY   STATUS    RESTARTS        AGE
+open5gs-nrf-7b8dbb7bc4-fxjnz   1/1     Running   2 (5h12m ago)   42h
+open5gs-scp-586dbf8cc8-tlcf6   1/1     Running   2 (5h12m ago)   42h
+open5gs-smf-766c5767fd-77cvj   1/1     Running   0               47s
+open5gs-upf-6748bb6cdc-p27tj   1/1     Running   4 (139m ago)    42h
+ssm-user@ip-10-0-1-153:~$
+ssm-user@ip-10-0-1-153:~$ kubectl get pods -n open5gs
+NAME                           READY   STATUS    RESTARTS        AGE
+open5gs-nrf-7b8dbb7bc4-fxjnz   1/1     Running   2 (5h12m ago)   42h
+open5gs-scp-586dbf8cc8-tlcf6   1/1     Running   2 (5h12m ago)   42h
+open5gs-smf-766c5767fd-77cvj   1/1     Running   0               62s
+open5gs-upf-6748bb6cdc-p27tj   1/1     Running   4 (139m ago)    42h
+ssm-user@ip-10-0-1-153:~$ 
+ssm-user@ip-10-0-1-153:~$ 
+ssm-user@ip-10-0-1-153:~$ kubectl logs deployment/open5gs-smf -n open5gs | grep -i pfcp | tail -5
+11/28 22:12:39.618: [smf] WARNING: Retry association with peer failed [10.43.244.168]:8805 (../src/smf/pfcp-sm.c:101)
+11/28 22:12:47.122: [pfcp] WARNING: [5] LOCAL  No Reponse. Give up! for step 1 type 5 peer [10.43.244.168]:8805 (../lib/pfcp/xact.c:640)
+11/28 22:12:50.622: [smf] WARNING: Retry association with peer failed [10.43.244.168]:8805 (../src/smf/pfcp-sm.c:101)
+11/28 22:12:58.127: [pfcp] WARNING: [6] LOCAL  No Reponse. Give up! for step 1 type 5 peer [10.43.244.168]:8805 (../lib/pfcp/xact.c:640)
+11/28 22:13:01.623: [smf] WARNING: Retry association with peer failed [10.43.244.168]:8805 (../src/smf/pfcp-sm.c:101)
+ssm-user@ip-10-0-1-153:~$ 
+ssm-user@ip-10-0-1-153:~$ 
+ssm-user@ip-10-0-1-153:~$ kubectl exec deployment/open5gs-nrf -n open5gs -- curl -s --http2-prior-knowledge "http://open5gs-nrf-sbi:7777/nnrf-nfm/v1/nf-instances?nf-type=SMF"
+{"_links":{"item":[{"href":"http://10.42.0.73:7777/nnrf-nfm/v1/nf-instances/b8e7d24e-eb78-41f1-b8c2-9b53a7903453"}],"self":{"href":"http://10.42.0.73:7777/nnrf-nfm/v1/nf-instances"},"totalItemCount":1}}ssm-user@ip-10-0-1-153:~$ 
+ssm-user@ip-10-0-1-153:~$ 
+ssm-user@ip-10-0-1-153:~$ 
+ssm-user@ip-10-0-1-153:~$ helm history open5gs -n open5gs
+REVISION        UPDATED                         STATUS          CHART           APP VERSION     DESCRIPTION     
+1               Fri Nov 27 04:00:57 2026        superseded      open5gs-2.4.1   2.8.0           Install complete
+2               Sat Nov 28 20:18:18 2026        superseded      open5gs-2.4.1   2.8.0           Upgrade complete
+3               Sat Nov 28 22:00:19 2026        superseded      open5gs-2.4.1   2.8.0           Rollback to 2   
+4               Sat Nov 28 22:01:53 2026        superseded      open5gs-2.4.1   2.8.0           Upgrade complete
+5               Sat Nov 28 22:05:45 2026        superseded      open5gs-2.4.1   2.8.0           Rollback to 2   
+6               Sat Nov 28 22:11:41 2026        deployed        open5gs-2.4.1   2.8.0           Upgrade complete
+ssm-user@ip-10-0-1-153:~$ 
+ssm-user@ip-10-0-1-153:~$ 
+ssm-user@ip-10-0-1-153:~$ kubectl get svc -n open5gs
+NAME               TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)    AGE
+open5gs-nrf-sbi    ClusterIP   10.43.69.177    <none>        7777/TCP   42h
+open5gs-scp-sbi    ClusterIP   10.43.244.168   <none>        7777/TCP   42h
+open5gs-smf-gtpc   ClusterIP   10.43.166.90    <none>        2123/UDP   42h
+open5gs-smf-gtpu   ClusterIP   10.43.154.242   <none>        2152/UDP   42h
+open5gs-smf-pfcp   ClusterIP   10.43.143.238   <none>        8805/UDP   42h
+open5gs-smf-sbi    ClusterIP   10.43.39.186    <none>        7777/TCP   42h
+open5gs-upf-gtpu   ClusterIP   10.43.150.188   <none>        2152/UDP   42h
+open5gs-upf-pfcp   ClusterIP   10.43.140.14    <none>        8805/UDP   42h
+ssm-user@ip-10-0-1-153:~$ 
+ssm-user@ip-10-0-1-153:~$ 
+ssm-user@ip-10-0-1-153:~$
+ssm-user@ip-10-0-1-153:~$ 
+ssm-user@ip-10-0-1-153:~$ 
+ssm-user@ip-10-0-1-153:~$ 
+ssm-user@ip-10-0-1-153:~$ #######Recover#######
+ssm-user@ip-10-0-1-153:~$ 
+ssm-user@ip-10-0-1-153:~$
+ssm-user@ip-10-0-1-153:~$ 
+ssm-user@ip-10-0-1-153:~$ date -u
+Sat Nov 28 22:16:00 UTC 2026
+ssm-user@ip-10-0-1-153:~$ 
+ssm-user@ip-10-0-1-153:~$ 
+ssm-user@ip-10-0-1-153:~$ 
+ssm-user@ip-10-0-1-153:~$ helm rollback open5gs 2 -n open5gs
+Rollback was a success! Happy Helming!
+ssm-user@ip-10-0-1-153:~$
+ssm-user@ip-10-0-1-153:~$
+ssm-user@ip-10-0-1-153:~$ kubectl rollout restart deployment/open5gs-smf -n open5gs
+deployment.apps/open5gs-smf restarted
+ssm-user@ip-10-0-1-153:~$ 
+ssm-user@ip-10-0-1-153:~$ 
+ssm-user@ip-10-0-1-153:~$ 
+ssm-user@ip-10-0-1-153:~$ 
+ssm-user@ip-10-0-1-153:~$ sleep 20
+ssm-user@ip-10-0-1-153:~$ kubectl rollout status deployment/open5gs-smf -n open5gs
+deployment "open5gs-smf" successfully rolled out
+ssm-user@ip-10-0-1-153:~$ 
+ssm-user@ip-10-0-1-153:~$ 
+ssm-user@ip-10-0-1-153:~$ 
+ssm-user@ip-10-0-1-153:~$ kubectl exec deployment/open5gs-smf -n open5gs -- grep -E '^\s*- (uri|address):' /opt/open5gs/etc/open5gs/smf.yaml
+      - uri: http://open5gs-scp-sbi:7777
+      - address: open5gs-upf-pfcp
+ssm-user@ip-10-0-1-153:~$ 
+ssm-user@ip-10-0-1-153:~$ 
+ssm-user@ip-10-0-1-153:~$ 
+ssm-user@ip-10-0-1-153:~$ sleep 20
+ssm-user@ip-10-0-1-153:~$ kubectl logs deployment/open5gs-smf -n open5gs | grep -i pfcp | tail -3
+11/28 22:16:21.023: [pfcp] INFO: pfcp_server() [10.42.0.84]:8805 (../lib/pfcp/path.c:30)
+11/28 22:16:21.026: [smf] INFO: PFCP associated [10.43.140.14]:8805 (../src/smf/pfcp-sm.c:189)
+ssm-user@ip-10-0-1-153:~$ 
+ssm-user@ip-10-0-1-153:~$ 
+ssm-user@ip-10-0-1-153:~$ 
+ssm-user@ip-10-0-1-153:~$ 
+ssm-user@ip-10-0-1-153:~$ date -u
+Sat Nov 28 22:17:48 UTC 2026
+ssm-user@ip-10-0-1-153:~$ 
+ssm-user@ip-10-0-1-153:~$ 
+ssm-user@ip-10-0-1-153:~$ 

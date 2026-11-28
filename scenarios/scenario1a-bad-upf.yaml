@@ -1,0 +1,7 @@
+# Scenario 1A: SMF pointed at a reachable service that does not speak PFCP.
+# Expected: SMF stays Running, PFCP never associates, NRF still shows the SMF registered.
+smf:
+  config:
+    upf:
+      pfcp:
+        hostname: open5gs-scp-sbi
