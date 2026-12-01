@@ -1,4 +1,9 @@
+# Scenario 1A: wrong PFCP target (gray failure)
 
+**Fault:** `smf.config.upf.pfcp.hostname: open5gs-scp-sbi` (scenarios/scenario1a-bad-upf.yaml)
+**Result:** all pods Running and SMF registered with the NRF, but PFCP to the UPF is down.
+
+## Manual run (28 Nov 2026)
 ``` 
 ssm-user@ip-10-0-1-153:~$ date -u
 Sat Nov 28 22:11:35 UTC 2026
@@ -131,10 +136,12 @@ ssm-user@ip-10-0-1-153:~$
 ssm-user@ip-10-0-1-153:~$
 
 ```
+**Manual baseline:** outage about 4 min 40 s; recovery 21 s after rollback.
 
+## Detected by the agent (1 Dec 2026)
 
 ```
-#########################Failure detection by agent############
+
 
 
 
@@ -184,4 +191,12 @@ open5gs-upf-6748bb6cdc-p27tj   1/1     Running   6 (90m ago)     4d12h
 (venv) ssm-user@ip-10-0-1-153:~/capstone$
 (venv) ssm-user@ip-10-0-1-153:~/capstone$ 
  ```
+### After rollback
 
+```
+(venv) ssm-user@ip-10-0-1-153:~/capstone$ python3 agent/main.py
+OK - 10.43.140.14 - 12/01 16:56:11.256
+{'check': 'pfcp', 'status': 'OK', 'pod': 'open5gs-smf-8655d65688-2bjwq', 'peer': '10.43.140.14', 'time': '12/01 16:56:11.256', 'line': '12/01 16:56:11.256: [smf] INFO: PFCP associated [10.43.140.14]:8805 (../src/smf/pfcp-sm.c:189)'}
+(venv) ssm-user@ip-10-0-1-153:~/capstone$ 
+
+```
