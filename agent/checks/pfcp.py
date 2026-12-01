@@ -8,6 +8,7 @@ SMF_LABEL = "app.kubernetes.io/name=smf"
 OK_PATTERN = "PFCP associated"
 FAIL_PATTERNS = ("No Reponse", "Retry association")   # "Reponse" is Open5GS's spelling
 PEER_RE = re.compile(r"\[([0-9.]+)\]:8805")
+ANSI_RE = re.compile(r"\x1b\[[0-9;]*m")   # terminal colour codes in Open5GS logs
 
 
 def get_smf_pod(v1):
@@ -22,7 +23,7 @@ def read_smf_logs(v1, pod, lines=200):
     text = v1.read_namespaced_pod_log(
         name=pod.metadata.name, namespace=NAMESPACE, tail_lines=lines
     )
-    return text.splitlines()
+    return [ANSI_RE.sub("", line) for line in text.splitlines()]
 
 
 def check_pfcp(v1):
