@@ -1,4 +1,5 @@
-ssm-user@ip-10-0-1-153:~$ 
+
+``` 
 ssm-user@ip-10-0-1-153:~$ date -u
 Sat Nov 28 22:11:35 UTC 2026
 ssm-user@ip-10-0-1-153:~$
@@ -127,4 +128,60 @@ ssm-user@ip-10-0-1-153:~$ date -u
 Sat Nov 28 22:17:48 UTC 2026
 ssm-user@ip-10-0-1-153:~$ 
 ssm-user@ip-10-0-1-153:~$ 
-ssm-user@ip-10-0-1-153:~$ 
+ssm-user@ip-10-0-1-153:~$
+
+```
+
+
+```
+#########################Failure detection by agent############
+
+
+
+(venv) ssm-user@ip-10-0-1-153:~/capstone$ cd ~/capstone
+(venv) ssm-user@ip-10-0-1-153:~/capstone$ 
+(venv) ssm-user@ip-10-0-1-153:~/capstone$ 
+(venv) ssm-user@ip-10-0-1-153:~/capstone$ helm upgrade open5gs oci://registry-1.docker.io/gradiantcharts/open5gs --version 2.4.1 -n open5gs -f k8s/5gSA-values.yaml -f k8s/open5gs-minimal-values.yaml -f scenarios/scenario1a-bad-upf.yaml
+Pulled: registry-1.docker.io/gradiantcharts/open5gs:2.4.1
+Digest: sha256:b1feba2cbfa1c53bd1324c2a1b03ef52efc5a4e85401c8053972b17f1af62301
+Release "open5gs" has been upgraded. Happy Helming!
+NAME: open5gs
+LAST DEPLOYED: Tue Dec  1 16:49:50 2026
+NAMESPACE: open5gs
+STATUS: deployed
+REVISION: 8
+TEST SUITE: None
+(venv) ssm-user@ip-10-0-1-153:~/capstone$ 
+(venv) ssm-user@ip-10-0-1-153:~/capstone$ 
+(venv) ssm-user@ip-10-0-1-153:~/capstone$
+(venv) ssm-user@ip-10-0-1-153:~/capstone$ kubectl rollout restart deployment/open5gs-smf -n open5gs
+deployment.apps/open5gs-smf restarted
+(venv) ssm-user@ip-10-0-1-153:~/capstone$ 
+(venv) ssm-user@ip-10-0-1-153:~/capstone$ 
+(venv) ssm-user@ip-10-0-1-153:~/capstone$ 
+(venv) ssm-user@ip-10-0-1-153:~/capstone$ 
+(venv) ssm-user@ip-10-0-1-153:~/capstone$ 
+(venv) ssm-user@ip-10-0-1-153:~/capstone$ kubectl rollout status deployment/open5gs-smf -n open5gs
+deployment "open5gs-smf" successfully rolled out
+(venv) ssm-user@ip-10-0-1-153:~/capstone$ 
+(venv) ssm-user@ip-10-0-1-153:~/capstone$ 
+(venv) ssm-user@ip-10-0-1-153:~/capstone$ sleep 30
+(venv) ssm-user@ip-10-0-1-153:~/capstone$ 
+(venv) ssm-user@ip-10-0-1-153:~/capstone$ 
+(venv) ssm-user@ip-10-0-1-153:~/capstone$ python3 agent/main.py
+FAILING - 10.43.244.168 - 12/01 16:51:12.556
+{'check': 'pfcp', 'status': 'FAILING', 'pod': 'open5gs-smf-77df4c876-b4bf7', 'peer': '10.43.244.168', 'time': '12/01 16:51:12.556', 'line': '12/01 16:51:12.556: [smf] WARNING: Retry association with peer failed [10.43.244.168]:8805 (../src/smf/pfcp-sm.c:101)'}
+(venv) ssm-user@ip-10-0-1-153:~/capstone$ 
+(venv) ssm-user@ip-10-0-1-153:~/capstone$
+(venv) ssm-user@ip-10-0-1-153:~/capstone$
+(venv) ssm-user@ip-10-0-1-153:~/capstone$ kubectl get pods -n open5gs
+NAME                           READY   STATUS    RESTARTS        AGE
+open5gs-nrf-7b8dbb7bc4-fxjnz   1/1     Running   3 (2d17h ago)   4d12h
+open5gs-scp-586dbf8cc8-tlcf6   1/1     Running   3 (2d17h ago)   4d12h
+open5gs-smf-77df4c876-b4bf7    1/1     Running   0               2m10s
+open5gs-upf-6748bb6cdc-p27tj   1/1     Running   6 (90m ago)     4d12h
+(venv) ssm-user@ip-10-0-1-153:~/capstone$ 
+(venv) ssm-user@ip-10-0-1-153:~/capstone$
+(venv) ssm-user@ip-10-0-1-153:~/capstone$ 
+ ```
+
