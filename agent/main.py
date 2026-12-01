@@ -1,5 +1,7 @@
 from kubernetes import client, config
 
+from checks.pfcp import get_smf_pod, read_smf_logs
+
 
 def load_kube():
     """Use in-cluster credentials when running as a pod, else the local kubeconfig."""
@@ -12,5 +14,12 @@ def load_kube():
 if __name__ == "__main__":
     load_kube()
     v1 = client.CoreV1Api()
-    for pod in v1.list_namespaced_pod("open5gs").items:
-        print(pod.metadata.name, pod.status.phase)
+
+    smf = get_smf_pod(v1)
+    if smf is None:
+        print("No running SMF pod found")
+    else:
+        print("SMF pod:", smf.metadata.name)
+        for line in read_smf_logs(v1, smf):
+            if "pfcp" in line.lower():
+                print(line)
