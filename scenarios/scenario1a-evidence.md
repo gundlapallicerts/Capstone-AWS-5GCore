@@ -235,3 +235,32 @@ OK - 10.43.140.14 - 12/01 16:56:11.256
 21:42:02 OK       peer=10.43.140.14 state=OK
 21:42:12 OK       peer=10.43.140.14 state=OK
 ```
+## Agent with correlation evidence (3 Dec 2026)
+```
+(venv) ssm-user@ip-10-0-1-153:~/capstone$ 
+(venv) ssm-user@ip-10-0-1-153:~/capstone$ python3 agent/main.py
+22:13:17 agent started, checking PFCP every 10s
+22:13:17 OK       peer=10.43.140.14 state=OK
+22:13:27 UNKNOWN  peer=None state=OK
+22:13:37 FAILING  peer=10.43.244.168 state=SUSPECT
+22:13:37 >>> SUSPECT {'event': 'suspect'}
+22:13:47 FAILING  peer=10.43.244.168 state=SUSPECT
+22:13:57 FAILING  peer=10.43.244.168 state=SUSPECT
+22:14:07 FAILING  peer=10.43.244.168 state=SUSPECT
+22:14:17 FAILING  peer=10.43.244.168 state=SUSPECT
+22:14:27 FAILING  peer=10.43.244.168 state=SUSPECT
+22:14:37 FAILING  peer=10.43.244.168 state=INCIDENT
+22:14:37 >>> INCIDENT {'event': 'incident', 'mttd': 60}
+22:14:37 >>> EVIDENCE {'peer_ip': '10.43.244.168', 'peer_service': 'open5gs-scp-sbi', 'expected_service': 'open5gs-upf-pfcp', 'expected_ip': '10.43.140.14', 'peer_is_expected': False, 'helm_current': {'revision': 12, 'status': 'deployed', 'time': '2026-12-03 22:13:25 UTC'}, 'helm_previous': {'revision': 11, 'status': 'superseded', 'time': '2026-12-03 21:41:21 UTC'}}
+22:14:47 FAILING  peer=10.43.244.168 state=INCIDENT
+22:14:57 FAILING  peer=10.43.244.168 state=INCIDENT
+22:15:07 FAILING  peer=10.43.244.168 state=INCIDENT
+22:15:17 FAILING  peer=10.43.244.168 state=INCIDENT
+22:15:27 FAILING  peer=10.43.244.168 state=INCIDENT
+22:15:37 FAILING  peer=10.43.244.168 state=INCIDENT
+22:15:47 OK       peer=10.43.140.14 state=OK
+22:15:47 >>> RESOLVED {'event': 'resolved', 'mttr': 130}
+22:15:57 OK       peer=10.43.140.14 state=OK
+^Cagent stopped
+```
+
