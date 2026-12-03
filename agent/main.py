@@ -5,6 +5,7 @@ from kubernetes import client, config
 
 from checks.pfcp import check_pfcp
 from state import IncidentTracker
+from correlate import correlate
 
 INTERVAL_SECONDS = 10
 
@@ -42,6 +43,12 @@ def main():
         print(f"{stamp()} {result['status']:<8} peer={result.get('peer')} state={tracker.state}")
         if event:
             print(f"{stamp()} >>> {event['event'].upper()} {event}")
+            if event["event"] == "incident":
+                try:
+                    evidence = correlate(v1, result)
+                except Exception as err:
+                    evidence = {"error": str(err)[:100]}
+                print(f"{stamp()} >>> EVIDENCE {evidence}")
         time.sleep(INTERVAL_SECONDS)
 
 
