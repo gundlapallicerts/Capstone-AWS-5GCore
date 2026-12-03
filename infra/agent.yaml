@@ -1,0 +1,78 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: "Capstone 5G core: agent alerts, incident table and permissions"
+
+Parameters:
+  ProjectName:
+    Type: String
+    Default: Capstone-5gcore
+  NodeRoleName:
+    Type: String
+    Description: "Name of the node's IAM role, from the capstone-node stack"
+  AlertEmail:
+    Type: String
+    Description: "Email address that receives incident alerts"
+
+Resources:
+  AlertTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: !Sub "${ProjectName}-alerts"
+
+  AlertSubscription:
+    Type: AWS::SNS::Subscription
+    Properties:
+      TopicArn: !Ref AlertTopic
+      Protocol: email
+      Endpoint: !Ref AlertEmail
+
+  IncidentTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub "${ProjectName}-incidents"
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: incident_id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: incident_id
+          KeyType: HASH
+
+  AgentPolicy:
+    Type: AWS::IAM::Policy
+    Properties:
+      PolicyName: !Sub "${ProjectName}-agent"
+      Roles:
+        - !Ref NodeRoleName
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: PublishAlerts
+            Effect: Allow
+            Action: sns:Publish
+            Resource: !Ref AlertTopic
+          - Sid: WriteIncidents
+            Effect: Allow
+            Action:
+              - dynamodb:PutItem
+              - dynamodb:UpdateItem
+              - dynamodb:GetItem
+            Resource: !GetAtt IncidentTable.Arn
+          - Sid: PutMetrics
+            Effect: Allow
+            Action: cloudwatch:PutMetricData
+            Resource: "*"
+            Condition:
+              StringEquals:
+                cloudwatch:namespace: Capstone5GCore
+          - Sid: InvokeBedrock
+            Effect: Allow
+            Action: bedrock:InvokeModel
+            Resource:
+              - "arn:aws:bedrock:*::foundation-model/*"
+              - !Sub "arn:aws:bedrock:*:${AWS::AccountId}:inference-profile/*"
+
+Outputs:
+  AlertTopicArn:
+    Value: !Ref AlertTopic
+  IncidentTableName:
+    Value: !Ref IncidentTable
