@@ -200,3 +200,38 @@ OK - 10.43.140.14 - 12/01 16:56:11.256
 (venv) ssm-user@ip-10-0-1-153:~/capstone$ 
 
 ```
+## Agent incident cycle (3 Dec 2026)
+```text
+(venv) ssm-user@ip-10-0-1-153:~/capstone$ python3 agent/main.py
+21:37:52 agent started, checking PFCP every 10s
+21:37:52 OK       peer=10.43.140.14 state=OK
+21:38:02 OK       peer=10.43.140.14 state=OK
+21:38:12 OK       peer=10.43.140.14 state=OK
+21:38:22 OK       peer=10.43.140.14 state=OK
+21:38:32 OK       peer=10.43.140.14 state=OK
+21:38:42 OK       peer=10.43.140.14 state=OK
+21:38:52 OK       peer=10.43.140.14 state=OK
+21:39:02 FAILING  peer=10.43.244.168 state=SUSPECT
+21:39:02 >>> SUSPECT {'event': 'suspect'}
+21:39:12 FAILING  peer=10.43.244.168 state=SUSPECT
+21:39:22 FAILING  peer=10.43.244.168 state=SUSPECT
+21:39:32 UNKNOWN  peer=None state=SUSPECT
+21:39:42 FAILING  peer=10.43.244.168 state=SUSPECT
+21:39:52 FAILING  peer=10.43.244.168 state=SUSPECT
+21:40:02 FAILING  peer=10.43.244.168 state=INCIDENT
+21:40:02 >>> INCIDENT {'event': 'incident', 'mttd': 60}
+21:40:12 FAILING  peer=10.43.244.168 state=INCIDENT
+21:40:22 FAILING  peer=10.43.244.168 state=INCIDENT
+21:40:32 FAILING  peer=10.43.244.168 state=INCIDENT
+21:40:42 FAILING  peer=10.43.244.168 state=INCIDENT
+21:40:52 FAILING  peer=10.43.244.168 state=INCIDENT
+21:41:02 FAILING  peer=10.43.244.168 state=INCIDENT
+21:41:12 FAILING  peer=10.43.244.168 state=INCIDENT
+21:41:22 UNKNOWN  peer=None state=INCIDENT
+21:41:32 OK       peer=10.43.140.14 state=OK
+21:41:32 >>> RESOLVED {'event': 'resolved', 'mttr': 150}
+21:41:42 OK       peer=10.43.140.14 state=OK
+21:41:52 OK       peer=10.43.140.14 state=OK
+21:42:02 OK       peer=10.43.140.14 state=OK
+21:42:12 OK       peer=10.43.140.14 state=OK
+```
