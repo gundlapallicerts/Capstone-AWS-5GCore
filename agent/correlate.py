@@ -56,6 +56,7 @@ def correlate(v1, result):
         "peer_is_expected": peer == expected_ip,
         "helm_current": current,
         "helm_previous": previous,
+        "rollback_command": f"helm rollback {RELEASE} {previous['revision']} -n {NAMESPACE}" if previous else None,
     }
 
 
