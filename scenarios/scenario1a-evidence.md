@@ -263,4 +263,43 @@ OK - 10.43.140.14 - 12/01 16:56:11.256
 22:15:57 OK       peer=10.43.140.14 state=OK
 ^Cagent stopped
 ```
+## End-to-end run with RCA and alerts (4 Dec 2026)
+```
+env) ssm-user@ip-10-0-1-153:~/capstone$ python3 agent/main.py
+22:06:39 agent started, checking PFCP every 10s
+22:06:39 OK       peer=10.43.140.14 state=OK
+22:06:49 OK       peer=10.43.140.14 state=OK
+22:06:59 UNKNOWN  peer=None state=OK
+22:07:09 UNKNOWN  peer=None state=OK
+22:07:19 FAILING  peer=10.43.244.168 state=SUSPECT
+22:07:19 >>> SUSPECT {'event': 'suspect'}
+22:07:29 FAILING  peer=10.43.244.168 state=SUSPECT
+22:07:39 FAILING  peer=10.43.244.168 state=SUSPECT
+22:07:49 FAILING  peer=10.43.244.168 state=SUSPECT
+22:07:59 FAILING  peer=10.43.244.168 state=SUSPECT
+22:08:09 FAILING  peer=10.43.244.168 state=SUSPECT
+22:08:19 FAILING  peer=10.43.244.168 state=INCIDENT
+22:08:19 >>> INCIDENT {'event': 'incident', 'mttd': 60}
+22:08:19 >>> EVIDENCE {'peer_ip': '10.43.244.168', 'peer_service': 'open5gs-scp-sbi', 'expected_service': 'open5gs-upf-pfcp', 'expected_ip': '10.43.140.14', 'peer_is_expected': False, 'helm_current': {'revision': 14, 'status': 'deployed', 'time': '2026-12-04 22:06:51 UTC'}, 'helm_previous': {'revision': 13, 'status': 'superseded', 'time': '2026-12-03 22:15:34 UTC'}, 'rollback_command': 'helm rollback open5gs 13 -n open5gs'}
+22:08:20 >>> RCA {'summary': 'SMF PFCP association failure with unexpected UPF peer', 'root_cause': 'The SMF is attempting to associate with an unexpected PFCP peer (open5gs-scp-sbi) instead of the expected UPF service (open5gs-upf-pfcp). This coincides with a recent Helm revision deployment (revision 14) at 2026-12-04 22:06:51 UTC, suggesting the new revision introduced a configuration error.', 'recommended_action': 'helm rollback open5gs 13-n open5gs && kubectl rollout restart deployment/open5gs-smf -n open5gs', 'confidence': 'high'}
+22:08:20 >>> REPORTED pfcp-2026-12-04T22:07:19Z (email sent, record written)
+22:08:30 FAILING  peer=10.43.244.168 state=INCIDENT
+22:08:40 FAILING  peer=10.43.244.168 state=INCIDENT
+22:08:50 FAILING  peer=10.43.244.168 state=INCIDENT
+22:09:00 FAILING  peer=10.43.244.168 state=INCIDENT
+22:09:10 FAILING  peer=10.43.244.168 state=INCIDENT
+22:09:20 FAILING  peer=10.43.244.168 state=INCIDENT
+22:09:30 OK       peer=10.43.140.14 state=OK
+22:09:30 >>> RESOLVED {'event': 'resolved', 'mttr': 131}
+22:09:30 >>> CLOSED pfcp-2026-12-04T22:07:19Z (email sent, metrics published)
+22:09:40 OK       peer=10.43.140.14 state=OK
+22:09:50 OK       peer=10.43.140.14 state=OK
+22:10:00 OK       peer=10.43.140.14 state=OK
+22:10:10 OK       peer=10.43.140.14 state=OK
+22:10:20 OK       peer=10.43.140.14 state=OK
+22:10:30 OK       peer=10.43.140.14 state=OK
+22:10:40 OK       peer=10.43.140.14 state=OK
+^Cagent stopped
+(venv) ssm-user@ip-10-0-1-153:~/capstone$ 
+```
 
