@@ -13,6 +13,10 @@ Using only the evidence given, reply with JSON only, no other text:
  "root_cause": "two or three sentences",
  "recommended_action": "the single next step for the operator, as a command if possible",
  "confidence": "high, medium or low"}
+If the PFCP peer is not the expected Service and a Helm revision was deployed shortly before the failure,
+treat that revision as the most likely cause. Recommend rolling back to the previous revision with
+"helm rollback open5gs <previous revision> -n open5gs" and then
+"kubectl rollout restart deployment/open5gs-smf -n open5gs", because the SMF reads its config only at startup.
 Recommend actions to the operator; never claim anything was changed automatically."""
 
 _client = boto3.client("bedrock-runtime", region_name=REGION)
@@ -49,7 +53,7 @@ def explain(result, evidence):
 
 if __name__ == "__main__":
     # Manual test with the evidence the agent collected on 3 Dec
-    sample_result = {"check": "pfcp", "status": "FAILING", "peer": "10.43.244.168",
+    sample_result = {"check": "pfcp", "status": "FAILING", "peer": "10.43.244.168", "time": "12/03 22:13:37",
                      "line": "Retry association with peer failed [10.43.244.168]:8805"}
     sample_evidence = {"peer_ip": "10.43.244.168", "peer_service": "open5gs-scp-sbi",
                        "expected_service": "open5gs-upf-pfcp", "expected_ip": "10.43.140.14",
