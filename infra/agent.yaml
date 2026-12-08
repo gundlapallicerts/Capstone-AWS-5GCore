@@ -71,6 +71,36 @@ Resources:
               - "arn:aws:bedrock:*::foundation-model/*"
               - !Sub "arn:aws:bedrock:*:${AWS::AccountId}:inference-profile/*"
 
+  OpsDashboard:
+    Type: AWS::CloudWatch::Dashboard
+    Properties:
+      DashboardName: !Sub "${ProjectName}-agent"
+      DashboardBody: !Sub |
+        {
+          "widgets": [
+            {"type": "text", "x": 0, "y": 0, "width": 24, "height": 2,
+             "properties": {"markdown": "## 5G core health agent\nIncident timing and the AWS services the agent calls during an incident: Bedrock (RCA), SNS (alerts) and DynamoDB (records)."}},
+            {"type": "metric", "x": 0, "y": 2, "width": 12, "height": 6,
+             "properties": {"title": "Incident timing: MTTD and MTTR (seconds)", "region": "${AWS::Region}",
+               "stat": "Maximum", "period": 300, "view": "timeSeries",
+               "metrics": [["Capstone5GCore", "MTTD", "Check", "pfcp"],
+                           ["Capstone5GCore", "MTTR", "Check", "pfcp"]]}},
+            {"type": "metric", "x": 12, "y": 2, "width": 12, "height": 6,
+             "properties": {"title": "Bedrock RCA calls", "region": "${AWS::Region}",
+               "stat": "Sum", "period": 300, "view": "timeSeries",
+               "metrics": [[{"expression": "SEARCH('{AWS/Bedrock,ModelId} MetricName=\"Invocations\"', 'Sum', 300)", "id": "e1"}]]}},
+            {"type": "metric", "x": 0, "y": 8, "width": 12, "height": 6,
+             "properties": {"title": "Alerts sent (SNS)", "region": "${AWS::Region}",
+               "stat": "Sum", "period": 300, "view": "timeSeries",
+               "metrics": [["AWS/SNS", "NumberOfMessagesPublished", "TopicName", "${ProjectName}-alerts"]]}},
+            {"type": "metric", "x": 12, "y": 8, "width": 12, "height": 6,
+             "properties": {"title": "Incident records written (DynamoDB)", "region": "${AWS::Region}",
+               "stat": "Sum", "period": 300, "view": "timeSeries",
+               "metrics": [["AWS/DynamoDB", "ConsumedWriteCapacityUnits", "TableName", "${IncidentTable}"]]}}
+          ]
+        }
+
+
 Outputs:
   AlertTopicArn:
     Value: !Ref AlertTopic
